@@ -403,17 +403,13 @@ uart:
                   trim(ui_state);
                   std::string old_state = id(uiState).state;
 
-                  bool old_spot = (old_state == "UIMGR_STATE_SPOTCLEANINGPAUSED" ||
-                                  old_state == "UIMGR_STATE_SPOTCLEANINGRUNNING");
+                  bool old_spot = (old_state == "UIMGR_STATE_SPOTCLEANINGRUNNING");
 
-                  bool new_spot = (ui_state == "UIMGR_STATE_SPOTCLEANINGPAUSED" ||
-                                  ui_state == "UIMGR_STATE_SPOTCLEANINGRUNNING");
+                  bool new_spot = (ui_state == "UIMGR_STATE_SPOTCLEANINGRUNNING");
 
-                  bool old_house = (old_state == "UIMGR_STATE_HOUSECLEANINGPAUSED" ||
-                                    old_state == "UIMGR_STATE_HOUSECLEANINGRUNNING");
+                  bool old_house = (old_state == "UIMGR_STATE_HOUSECLEANINGRUNNING");
 
-                  bool new_house = (ui_state == "UIMGR_STATE_HOUSECLEANINGPAUSED" ||
-                                    ui_state == "UIMGR_STATE_HOUSECLEANINGRUNNING");
+                  bool new_house = (ui_state == "UIMGR_STATE_HOUSECLEANINGRUNNING");
                   // Cleaning started
                   if (!old_spot && new_spot) {
                       // Mark start time
