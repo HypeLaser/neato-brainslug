@@ -7,7 +7,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/HypeLaser/neato-brainslug
-      ref: codex/lidar-slam-investigation
+      ref: e7189c32993762a0f010c2ed13f8198e9d9d7451
     components:
       - neato_capture
 
