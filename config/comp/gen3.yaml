@@ -261,6 +261,9 @@ uart:
           // ---- DETECT WHICH COMMAND WAS USED ----
           std::string command = lines[0];  // first line (GetErr, GetState, etc.)
 
+          #ifdef USE_NEATO_CAPTURE
+          id(neato_capture_bus).capture_frame(command, str);
+          #endif
 
           ESP_LOGI("uart_parser", "COMMAND: %s", command.c_str());
           // ---- OPTIONAL: print each line for debugging ----
@@ -416,12 +419,18 @@ uart:
                       // Mark start time
                       id(g_last_cleaning_start_time) = id(nbs_time).now().timestamp;
                       id(g_last_cleaning_type) = 1;  // SPOT = 1
+          #ifdef USE_NEATO_CAPTURE
+                      id(neato_capture_bus).start();
+          #endif
 
                       id(last_cleaning_time).publish_state(id(nbs_time).now().strftime("%Y-%m-%d %H:%M:%S"));
                       id(last_cleaning_type).publish_state("SPOT");
                   } else if (!old_house && new_house) {
                       id(g_last_cleaning_start_time) = id(nbs_time).now().timestamp;
                       id(g_last_cleaning_type) = 0;  // HOUSE = 0
+          #ifdef USE_NEATO_CAPTURE
+                      id(neato_capture_bus).start();
+          #endif
 
                       id(last_cleaning_time).publish_state(id(nbs_time).now().strftime("%Y-%m-%d %H:%M:%S"));
                       id(last_cleaning_type).publish_state("HOUSE");
@@ -430,7 +439,12 @@ uart:
                       bool old_cleaning = old_spot || old_house;
                       bool new_cleaning = new_spot || new_house;
 
-                      if (old_cleaning && !new_cleaning) id(cleaning_stopped).execute();
+                      if (old_cleaning && !new_cleaning) {
+          #ifdef USE_NEATO_CAPTURE
+                          id(neato_capture_bus).stop();
+          #endif
+                          id(cleaning_stopped).execute();
+                      }
                   }
 
                   id(uiState).publish_state(ui_state.c_str());
@@ -1043,6 +1057,24 @@ button:
           event: "UIMGR_EVENT_SMARTAPP_START_HOUSE_CLEANING"
 
   - platform: template
+    name: "Explore Floor Plan"
+    icon: mdi:map-search
+    on_press:
+      - script.execute:
+          id: play_extra_sounds
+          soundid: 11
+      - uart.write: "Clean Explore \n"
+
+  - platform: template
+    name: "Persistent Clean"
+    icon: mdi:map-marker-path
+    on_press:
+      - script.execute:
+          id: play_extra_sounds
+          soundid: 1
+      - uart.write: "Clean Persistent \n"
+
+  - platform: template
     name: "Spot Clean"
     icon: mdi:target
     on_press:
@@ -1248,4 +1280,3 @@ button:
 
   - platform: restart
     name: Reboot ESP
-

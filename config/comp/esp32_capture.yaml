@@ -1,0 +1,60 @@
+substitutions:
+  ### Set this to your Home Assistant/Pi floorplan service.
+  ### Example: http://192.168.11.10:8768/floorplan/frame
+  floorplan_frame_url: !secret neato_floorplan_frame_url
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/HypeLaser/neato-brainslug
+      ref: codex/lidar-slam-investigation
+    components:
+      - neato_capture
+
+http_request:
+  id: neato_capture_http
+  verify_ssl: false
+  timeout: 6s
+  watchdog_timeout: 10s
+  buffer_size_rx: 512
+  buffer_size_tx: 8192
+
+neato_capture:
+  id: neato_capture_bus
+
+interval:
+  - interval: 500ms
+    then:
+      - if:
+          condition:
+            lambda: "return id(neato_capture_bus).is_active();"
+          then:
+            - uart.write: "GetRobotPos Smooth \n"
+
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: "return id(neato_capture_bus).is_active();"
+          then:
+            - uart.write: "GetMotors \n"
+
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            lambda: "return id(neato_capture_bus).is_active();"
+          then:
+            - uart.write: "GetLDSScan \n"
+
+  - interval: 500ms
+    then:
+      - if:
+          condition:
+            lambda: "return id(neato_capture_bus).has_payload();"
+          then:
+            - http_request.post:
+                url: ${floorplan_frame_url}
+                request_headers:
+                  Content-Type: application/json
+                body: !lambda "return id(neato_capture_bus).take_payload();"
